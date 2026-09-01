@@ -1,0 +1,152 @@
+.dashboard-page {
+  padding: 40px;
+  background: #f5f7fa;
+  min-height: calc(100vh - 65px);
+}
+
+
+/* Dashboard Header */
+
+.dashboard-header {
+  margin-bottom: 35px;
+}
+
+.dashboard-header h1 {
+  margin: 0 0 12px 0;
+  font-size: 34px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.dashboard-header h2 {
+  margin: 0 0 10px 0;
+  font-size: 25px;
+  color: #1f2937;
+}
+
+.dashboard-header p {
+  margin: 0;
+  color: #5b6470;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+
+/* Dashboard Heading */
+
+.dashboard-page > h2 {
+  margin-bottom: 22px;
+  font-size: 27px;
+  color: #1f2937;
+}
+
+
+/* Dashboard Cards */
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1200px;
+}
+
+
+/* Individual Card */
+
+.dashboard-card {
+  display: block;
+  background: #ffffff;
+  padding: 28px;
+  min-height: 145px;
+  border-radius: 12px;
+
+  text-decoration: none;
+  color: #222;
+
+  border: 1px solid #e1e5ea;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+/* Card Hover */
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.10);
+
+  border-color: #c8ced6;
+}
+
+
+/* Card Heading */
+
+.dashboard-card h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+
+  font-size: 20px;
+  font-weight: 600;
+
+  color: #1f2937;
+}
+
+
+/* Card Description */
+
+.dashboard-card p {
+  margin: 0;
+
+  color: #667085;
+
+  font-size: 15px;
+
+  line-height: 1.6;
+}
+
+
+/* Tablet */
+
+@media (max-width: 900px) {
+
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-page {
+    padding: 30px;
+  }
+
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-page {
+    padding: 20px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-header h2 {
+    font-size: 22px;
+  }
+
+  .dashboard-page > h2 {
+    font-size: 24px;
+  }
+
+}
