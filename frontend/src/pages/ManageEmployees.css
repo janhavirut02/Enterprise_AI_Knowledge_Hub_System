@@ -1,0 +1,553 @@
+.employees-page {
+  min-height: 100vh;
+  padding: 40px;
+  box-sizing: border-box;
+  background: #f5f7fb;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.employees-header {
+  max-width: 1100px;
+  margin: 0 auto 30px;
+}
+
+.employees-badge {
+  display: inline-block;
+
+  padding: 7px 14px;
+
+  border-radius: 20px;
+
+  background: #e8efff;
+  color: #3157a6;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 0.5px;
+
+  margin-bottom: 12px;
+}
+
+.employees-header h1 {
+  margin: 0;
+
+  color: #172033;
+
+  font-size: 34px;
+}
+
+.employees-header p {
+  margin-top: 10px;
+
+  color: #687386;
+
+  font-size: 16px;
+}
+
+
+/* =========================
+   ADD EMPLOYEE CARD
+========================= */
+
+.employee-form-card {
+  max-width: 1100px;
+
+  margin: 0 auto 30px;
+
+  padding: 30px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e3e7ef;
+  border-radius: 18px;
+
+  box-shadow: 0 6px 20px rgba(30, 50, 90, 0.06);
+}
+
+.form-card-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding-bottom: 22px;
+
+  margin-bottom: 25px;
+
+  border-bottom: 1px solid #e8ebf1;
+}
+
+.form-icon {
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 13px;
+
+  background: #eef3ff;
+
+  font-size: 25px;
+}
+
+.form-card-heading h2 {
+  margin: 0 0 5px;
+
+  color: #26334d;
+
+  font-size: 22px;
+}
+
+.form-card-heading p {
+  margin: 0;
+
+  color: #788397;
+
+  font-size: 14px;
+}
+
+
+/* =========================
+   FORM
+========================= */
+
+.form-grid {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 20px;
+}
+
+.form-field {
+  margin-bottom: 20px;
+}
+
+.form-field label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #34415a;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+.form-field input {
+  width: 100%;
+
+  padding: 12px 13px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #d5dbe6;
+
+  border-radius: 9px;
+
+  background: #fafbfe;
+
+  color: #26334d;
+
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.form-field input:focus {
+  border-color: #9cadd4;
+
+  box-shadow: 0 0 0 3px rgba(70, 100, 170, 0.08);
+
+  background: #ffffff;
+}
+
+.form-field input::placeholder {
+  color: #9aa3b1;
+}
+
+.password-field {
+  max-width: 50%;
+}
+
+.add-employee-button {
+  padding: 12px 22px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #26334d;
+
+  color: #ffffff;
+
+  font-size: 14px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.add-employee-button:hover {
+  background: #172033;
+
+  transform: translateY(-1px);
+}
+
+.add-employee-button.disabled {
+  background: #9aa2af;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* =========================
+   MESSAGES
+========================= */
+
+.employee-success,
+.employee-error {
+  margin-top: 18px;
+
+  padding: 12px 15px;
+
+  border-radius: 9px;
+
+  font-size: 14px;
+}
+
+.employee-success {
+  background: #eef8f1;
+
+  border: 1px solid #cce7d3;
+
+  color: #337447;
+}
+
+.employee-error {
+  background: #fff1f1;
+
+  border: 1px solid #f0cccc;
+
+  color: #a33a3a;
+}
+
+
+/* =========================
+   EMPLOYEE LIST
+========================= */
+
+.employee-list-card {
+  max-width: 1100px;
+
+  margin: 0 auto;
+
+  padding: 28px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e3e7ef;
+
+  border-radius: 18px;
+
+  box-shadow: 0 6px 20px rgba(30, 50, 90, 0.05);
+}
+
+.list-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 22px;
+}
+
+.list-header h2 {
+  margin: 0;
+
+  color: #26334d;
+
+  font-size: 23px;
+}
+
+.list-header p {
+  margin: 6px 0 0;
+
+  color: #788397;
+
+  font-size: 14px;
+}
+
+.employee-count {
+  padding: 7px 13px;
+
+  border-radius: 20px;
+
+  background: #f0f4ff;
+
+  color: #3157a6;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+/* =========================
+   TABLE
+========================= */
+
+.employee-table-wrapper {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+.employee-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  min-width: 700px;
+}
+
+.employee-table th {
+  padding: 14px;
+
+  text-align: left;
+
+  background: #f7f8fb;
+
+  border-bottom: 1px solid #e1e5ec;
+
+  color: #657084;
+
+  font-size: 12px;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.4px;
+}
+
+.employee-table td {
+  padding: 15px 14px;
+
+  border-bottom: 1px solid #edf0f4;
+
+  color: #465267;
+
+  font-size: 14px;
+}
+
+.employee-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.employee-table tbody tr:hover {
+  background: #fafbfe;
+}
+
+
+/* =========================
+   EMPLOYEE NAME
+========================= */
+
+.employee-name {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+.employee-avatar {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #e9efff;
+
+  color: #3157a6;
+
+  font-size: 13px;
+
+  font-weight: 700;
+}
+
+.employee-name strong {
+  color: #293650;
+}
+
+.employee-email {
+  color: #647086;
+}
+
+
+/* =========================
+   ROLE BADGES
+========================= */
+
+.role-badge {
+  display: inline-block;
+
+  padding: 5px 10px;
+
+  border-radius: 15px;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+.admin-role {
+  background: #eeeaff;
+
+  color: #6550a8;
+}
+
+.employee-role {
+  background: #eaf7ef;
+
+  color: #34734a;
+}
+
+
+/* =========================
+   DELETE BUTTON
+========================= */
+
+.delete-button {
+  padding: 7px 13px;
+
+  border: 1px solid #e5bebe;
+
+  border-radius: 7px;
+
+  background: #fff5f5;
+
+  color: #a13d3d;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.delete-button:hover {
+  background: #ffeaea;
+
+  border-color: #d99b9b;
+}
+
+.delete-button:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   EMPTY STATE
+========================= */
+
+.empty-employees {
+  padding: 45px 20px;
+
+  text-align: center;
+
+  border: 1px dashed #d5dbe6;
+
+  border-radius: 14px;
+
+  background: #fafbfe;
+}
+
+.empty-employee-icon {
+  font-size: 38px;
+
+  margin-bottom: 10px;
+}
+
+.empty-employees h3 {
+  margin: 0;
+
+  color: #37435a;
+}
+
+.empty-employees p {
+  margin-top: 8px;
+
+  color: #7b8596;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 750px) {
+
+  .employees-page {
+    padding: 22px;
+  }
+
+  .employees-header h1 {
+    font-size: 28px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .password-field {
+    max-width: 100%;
+  }
+
+  .list-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 12px;
+  }
+
+  .employee-form-card,
+  .employee-list-card {
+    padding: 22px;
+  }
+
+}

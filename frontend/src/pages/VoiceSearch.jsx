@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./VoiceSearch.css";
 
 function VoiceSearch() {
   const [searchText, setSearchText] = useState("");
@@ -7,10 +8,6 @@ function VoiceSearch() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  // ------------------------------------------------
-  // Search using backend semantic search
-  // ------------------------------------------------
 
   const searchDocuments = async (text) => {
     if (!text.trim()) {
@@ -51,19 +48,13 @@ function VoiceSearch() {
     }
   };
 
-  // ------------------------------------------------
-  // Start voice recognition
-  // ------------------------------------------------
-
   const startVoiceSearch = () => {
     const SpeechRecognition =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      setError(
-        "Voice search is not supported in this browser."
-      );
+      setError("Voice search is not supported in this browser.");
       return;
     }
 
@@ -86,7 +77,6 @@ function VoiceSearch() {
       setSearchText(text);
       setMessage("Voice search completed.");
 
-      // Send recognized speech to semantic search
       searchDocuments(text);
     };
 
@@ -108,10 +98,6 @@ function VoiceSearch() {
     recognition.start();
   };
 
-  // ------------------------------------------------
-  // Manual text search
-  // ------------------------------------------------
-
   const handleSearch = () => {
     if (!searchText.trim()) {
       setError("Please enter something to search.");
@@ -121,10 +107,6 @@ function VoiceSearch() {
     searchDocuments(searchText);
   };
 
-  // ------------------------------------------------
-  // Enter key search
-  // ------------------------------------------------
-
   const handleKeyDown = (event) => {
     if (event.key === "Enter") {
       handleSearch();
@@ -132,142 +114,158 @@ function VoiceSearch() {
   };
 
   return (
-    <div style={{ padding: "30px" }}>
+    <div className="voice-page">
 
-      <h1>Voice Search</h1>
-
-      <p>
-        Speak a document name, keyword, or question to
-        search the company knowledge repository.
-      </p>
-
-      {/* Voice Button */}
-
-      <button
-        onClick={startVoiceSearch}
-        disabled={isListening || loading}
-        style={{
-          padding: "10px 20px",
-          cursor:
-            isListening || loading
-              ? "not-allowed"
-              : "pointer"
-        }}
-      >
-        🎤{" "}
-        {isListening
-          ? "Listening..."
-          : "Start Voice Search"}
-      </button>
-
-      <br />
-      <br />
-
-      {/* Search Input */}
-
-      <input
-        type="text"
-        value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="Speak or type a search query"
-        style={{
-          padding: "10px",
-          width: "350px",
-          marginRight: "10px"
-        }}
-      />
-
-      <button
-        onClick={handleSearch}
-        disabled={loading}
-        style={{
-          padding: "10px 20px",
-          cursor: loading
-            ? "not-allowed"
-            : "pointer"
-        }}
-      >
-        {loading ? "Searching..." : "Search"}
-      </button>
-
-      {/* Messages */}
-
-      {message && (
-        <p>
-          <strong>{message}</strong>
-        </p>
-      )}
-
-      {error && (
-        <p>
-          <strong>{error}</strong>
-        </p>
-      )}
-
-      {/* Search Results */}
-
-      {results.length > 0 && (
+      <div className="voice-header">
         <div>
+          <h1>Voice Search</h1>
+          <p>
+            Speak a document name, keyword, or question to
+            search the company knowledge repository.
+          </p>
+        </div>
 
-          <h2>Search Results</h2>
+        <div className="voice-badge">
+          🎤 Voice Enabled
+        </div>
+      </div>
 
-          {results.map((document) => (
-            <div
-              key={document.id}
-              style={{
-                border: "1px solid #ccc",
-                padding: "15px",
-                marginTop: "10px",
-                width: "600px"
-              }}
+      <div className="voice-container">
+
+        <div className="voice-search-panel">
+
+          <div className="voice-icon">
+            🎤
+          </div>
+
+          <h2>Search Using Your Voice</h2>
+
+          <p>
+            Click the button and speak your search query.
+            You can also type your query manually.
+          </p>
+
+          <button
+            className={`voice-button ${
+              isListening ? "listening" : ""
+            }`}
+            onClick={startVoiceSearch}
+            disabled={isListening || loading}
+          >
+            🎤{" "}
+            {isListening
+              ? "Listening..."
+              : "Start Voice Search"}
+          </button>
+
+          <div className="voice-divider">
+            <span>OR</span>
+          </div>
+
+          <div className="manual-search">
+
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Speak or type a search query"
+            />
+
+            <button
+              className="manual-search-button"
+              onClick={handleSearch}
+              disabled={loading}
             >
+              {loading ? "Searching..." : "Search"}
+            </button>
 
-              <h3>{document.title}</h3>
-
-              <p>
-                <strong>File:</strong>{" "}
-                {document.file_name}
-              </p>
-
-              <p>
-                <strong>Type:</strong>{" "}
-                {document.file_type}
-              </p>
-
-              <p>
-                <strong>Relevance Score:</strong>{" "}
-                {document.score}
-              </p>
-
-              <p>
-                <strong>Uploaded:</strong>{" "}
-                {document.upload_date}
-              </p>
-
-              <a
-                href={`http://127.0.0.1:5000/download/${encodeURIComponent(
-                  document.file_name
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <button
-                  style={{
-                    padding: "8px 15px",
-                    cursor: "pointer"
-                  }}
-                >
-                  Download
-                </button>
-              </a>
-
-            </div>
-          ))}
+          </div>
 
         </div>
-      )}
 
+        {message && (
+          <div className="voice-message">
+            <strong>✓ {message}</strong>
+          </div>
+        )}
+
+        {error && (
+          <div className="voice-error">
+            <strong>⚠ {error}</strong>
+          </div>
+        )}
+
+        {results.length > 0 && (
+          <div className="voice-results">
+
+            <div className="voice-results-heading">
+              <h2>Search Results</h2>
+              <p>
+                {results.length} relevant document
+                {results.length !== 1 ? "s" : ""} found
+              </p>
+            </div>
+
+            <div className="voice-results-grid">
+
+              {results.map((document) => (
+                <div
+                  className="voice-document-card"
+                  key={document.id}
+                >
+
+                  <div className="voice-card-top">
+
+                    <div className="voice-document-icon">
+                      📄
+                    </div>
+
+                    <div className="voice-score">
+                      {document.score}
+                      <span>Relevance</span>
+                    </div>
+
+                  </div>
+
+                  <h3>{document.title}</h3>
+
+                  <p>
+                    <strong>File:</strong>{" "}
+                    {document.file_name}
+                  </p>
+
+                  <p>
+                    <strong>Type:</strong>{" "}
+                    {document.file_type}
+                  </p>
+
+                  <p>
+                    <strong>Uploaded:</strong>{" "}
+                    {document.upload_date}
+                  </p>
+
+                  <a
+                    href={`http://127.0.0.1:5000/download/${encodeURIComponent(
+                      document.file_name
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <button className="voice-download-button">
+                      Download
+                    </button>
+                  </a>
+
+                </div>
+              ))}
+
+            </div>
+
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }

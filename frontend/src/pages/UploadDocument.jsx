@@ -1,11 +1,11 @@
 import { useState } from "react";
+import "./UploadDocument.css";
 
 function UploadDocument() {
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
 
-  // Get logged-in user
   const savedUser = localStorage.getItem("user");
 
   const user = savedUser
@@ -14,46 +14,16 @@ function UploadDocument() {
 
   const userRole = user?.role;
 
-  // --------------------------------
   // CHECK ADMIN ACCESS
-  // --------------------------------
-
   if (userRole !== "Admin") {
     return (
-      <div
-        style={{
-          minHeight: "80vh",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "30px",
-        }}
-      >
-        <div
-          style={{
-            width: "500px",
-            padding: "40px",
-            textAlign: "center",
-            background: "#ffffff",
-            border: "1px solid #ddd",
-            borderRadius: "12px",
-            boxShadow: "0 4px 15px rgba(0,0,0,0.08)",
-          }}
-        >
-          <div
-            style={{
-              fontSize: "45px",
-              marginBottom: "15px",
-            }}
-          >
-            🔒
-          </div>
+      <div className="upload-page">
+        <div className="access-card">
+          <div className="access-icon">🔒</div>
 
-          <h2 style={{ marginBottom: "10px" }}>
-            Access Restricted
-          </h2>
+          <h2>Access Restricted</h2>
 
-          <p style={{ color: "#666" }}>
+          <p>
             Only Admin users can upload documents
             to the Knowledge Hub.
           </p>
@@ -62,10 +32,7 @@ function UploadDocument() {
     );
   }
 
-  // --------------------------------
   // HANDLE FILE SELECTION
-  // --------------------------------
-
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
 
@@ -79,17 +46,16 @@ function UploadDocument() {
     setFile(selectedFile);
   };
 
-  // --------------------------------
   // HANDLE UPLOAD
-  // --------------------------------
-
   const handleUpload = async (e) => {
     e.preventDefault();
 
     setMessage("");
 
     if (!file) {
-      setMessage("Please select a document before uploading.");
+      setMessage(
+        "Please select a document before uploading."
+      );
       return;
     }
 
@@ -119,8 +85,9 @@ function UploadDocument() {
 
         setFile(null);
 
-        // Clear file input
-        document.getElementById("documentFile").value = "";
+        document.getElementById(
+          "documentFile"
+        ).value = "";
       } else {
         setMessage(
           data.message ||
@@ -138,142 +105,103 @@ function UploadDocument() {
     }
   };
 
-  // --------------------------------
-  // PAGE
-  // --------------------------------
-
   return (
-    <div
-      style={{
-        minHeight: "80vh",
-        padding: "40px",
-        background: "#f7f8fa",
-      }}
-    >
-      {/* PAGE HEADER */}
+    <div className="upload-page">
 
-      <div
-        style={{
-          maxWidth: "900px",
-          margin: "0 auto 30px",
-        }}
-      >
-        <h1
-          style={{
-            marginBottom: "8px",
-            color: "#222",
-          }}
-        >
-          Upload Document
-        </h1>
+      {/* HEADER */}
 
-        <p
-          style={{
-            color: "#666",
-            margin: 0,
-          }}
-        >
+      <div className="upload-header">
+
+        <div className="upload-badge">
+          📤 ADMIN FEATURE
+        </div>
+
+        <h1>Upload Document</h1>
+
+        <p>
           Add company documents to the Enterprise
           AI Knowledge Hub.
         </p>
+
       </div>
 
-      {/* UPLOAD CARD */}
 
-      <div
-        style={{
-          maxWidth: "900px",
-          margin: "0 auto",
-          background: "#ffffff",
-          border: "1px solid #ddd",
-          borderRadius: "12px",
-          padding: "35px",
-          boxShadow:
-            "0 4px 15px rgba(0,0,0,0.06)",
-        }}
-      >
-        <h2
-          style={{
-            marginTop: 0,
-            marginBottom: "8px",
-          }}
-        >
-          Document Upload
-        </h2>
+      {/* MAIN CARD */}
 
-        <p
-          style={{
-            color: "#666",
-            marginBottom: "25px",
-          }}
-        >
-          Select a document from your computer
-          to add it to the company repository.
-        </p>
+      <div className="upload-card">
 
-        {/* FILE INPUT */}
+        <div className="upload-card-header">
 
-        <label
-          htmlFor="documentFile"
-          style={{
-            display: "block",
-            marginBottom: "8px",
-            fontWeight: "600",
-          }}
-        >
-          Select Document
-        </label>
+          <div className="upload-main-icon">
+            📄
+          </div>
 
-        <input
-          id="documentFile"
-          type="file"
-          accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
-          onChange={handleFileChange}
-          style={{
-            width: "100%",
-            padding: "12px",
-            border: "1px solid #ccc",
-            borderRadius: "6px",
-            boxSizing: "border-box",
-            background: "#fafafa",
-          }}
-        />
+          <div>
+            <h2>Document Upload</h2>
+
+            <p>
+              Select a document from your computer
+              to add it to the company repository.
+            </p>
+          </div>
+
+        </div>
+
+
+        {/* FILE SELECT */}
+
+        <div className="file-section">
+
+          <label htmlFor="documentFile">
+            Select Document
+          </label>
+
+          <div className="file-input-wrapper">
+
+            <input
+              id="documentFile"
+              type="file"
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
+              onChange={handleFileChange}
+            />
+
+          </div>
+
+          <small>
+            Choose PDF, Word, PowerPoint or text
+            document.
+          </small>
+
+        </div>
+
 
         {/* SELECTED FILE */}
 
         {file && (
-          <div
-            style={{
-              marginTop: "20px",
-              padding: "15px",
-              background: "#f5f7fa",
-              border: "1px solid #ddd",
-              borderRadius: "8px",
-            }}
-          >
-            <strong>
-              Selected Document
-            </strong>
+          <div className="selected-file">
 
-            <p
-              style={{
-                margin: "8px 0 0",
-                color: "#555",
-              }}
-            >
-              {file.name}
-            </p>
+            <div className="selected-file-icon">
+              📄
+            </div>
 
-            <small
-              style={{
-                color: "#777",
-              }}
-            >
-              File size:{" "}
-              {(file.size / 1024).toFixed(1)} KB
-            </small>
+            <div className="selected-file-info">
+
+              <strong>
+                Selected Document
+              </strong>
+
+              <p>{file.name}</p>
+
+              <span>
+                File size:{" "}
+                {(file.size / 1024).toFixed(1)} KB
+              </span>
+
+            </div>
+
           </div>
         )}
+
 
         {/* UPLOAD BUTTON */}
 
@@ -281,66 +209,48 @@ function UploadDocument() {
           type="button"
           onClick={handleUpload}
           disabled={uploading}
-          style={{
-            marginTop: "25px",
-            padding: "12px 24px",
-            border: "none",
-            borderRadius: "6px",
-            background: uploading
-              ? "#999"
-              : "#222",
-            color: "#fff",
-            fontSize: "15px",
-            fontWeight: "600",
-            cursor: uploading
-              ? "not-allowed"
-              : "pointer",
-          }}
+          className={
+            uploading
+              ? "upload-button disabled"
+              : "upload-button"
+          }
         >
           {uploading
             ? "Uploading..."
             : "Upload Document"}
         </button>
 
+
         {/* MESSAGE */}
 
         {message && (
-          <div
-            style={{
-              marginTop: "20px",
-              padding: "12px 15px",
-              borderRadius: "6px",
-              background: "#f5f5f5",
-              border: "1px solid #ddd",
-            }}
-          >
+          <div className="upload-message">
             {message}
           </div>
         )}
 
+
         {/* SUPPORTED FILES */}
 
-        <div
-          style={{
-            marginTop: "30px",
-            paddingTop: "20px",
-            borderTop: "1px solid #eee",
-          }}
-        >
-          <strong>
-            Supported file formats
-          </strong>
+        <div className="supported-files">
 
-          <p
-            style={{
-              color: "#666",
-              marginBottom: 0,
-            }}
-          >
-            PDF, DOC, DOCX, PPT, PPTX and TXT
-          </p>
+          <h3>Supported File Formats</h3>
+
+          <div className="file-tags">
+
+            <span>PDF</span>
+            <span>DOC</span>
+            <span>DOCX</span>
+            <span>PPT</span>
+            <span>PPTX</span>
+            <span>TXT</span>
+
+          </div>
+
         </div>
+
       </div>
+
     </div>
   );
 }

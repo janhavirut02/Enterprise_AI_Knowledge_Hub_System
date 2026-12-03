@@ -453,6 +453,105 @@ def download_document(filename):
             "status": "error",
             "message": str(e)
         }), 404
+# =================================================
+# DELETE DOCUMENT - ADMIN ONLY
+# =================================================
+@app.route("/delete-document/<int:document_id>", methods=["DELETE"])
+def delete_document(document_id):
+
+    connection = None
+    cursor = None
+
+    try:
+
+        # -----------------------------------------
+        # Check user role
+        # -----------------------------------------
+        role = request.headers.get("X-User-Role")
+
+        if role != "Admin":
+            return jsonify({
+                "status": "error",
+                "message": "Only Admin can delete documents."
+            }), 403
+
+        connection = get_db_connection()
+
+        cursor = connection.cursor(
+            pymysql.cursors.DictCursor
+        )
+
+        # -----------------------------------------
+        # Get document information
+        # -----------------------------------------
+        cursor.execute(
+            """
+            SELECT id, title, file_name, file_path
+            FROM documents
+            WHERE id = %s
+            """,
+            (document_id,)
+        )
+
+        document = cursor.fetchone()
+
+        # -----------------------------------------
+        # Check document exists
+        # -----------------------------------------
+        if not document:
+            return jsonify({
+                "status": "error",
+                "message": "Document not found."
+            }), 404
+
+        file_path = document["file_path"]
+
+        # -----------------------------------------
+        # Delete database record
+        # -----------------------------------------
+        cursor.execute(
+            """
+            DELETE FROM documents
+            WHERE id = %s
+            """,
+            (document_id,)
+        )
+
+        connection.commit()
+
+        # -----------------------------------------
+        # Delete physical file
+        # -----------------------------------------
+        if file_path and os.path.exists(file_path):
+            os.remove(file_path)
+
+        return jsonify({
+            "status": "success",
+            "message": "Document deleted successfully."
+        })
+
+    except Exception as e:
+
+        if connection:
+            connection.rollback()
+
+        print("Delete document error:", str(e))
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to delete document.",
+            "details": str(e)
+        }), 500
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+    
 
 
 # =================================================
@@ -563,17 +662,6 @@ def chat():
             }), 400
 
         # -----------------------------------------
-        # Check Gemini API key
-        # -----------------------------------------
-
-        if not GEMINI_API_KEY:
-
-            return jsonify({
-                "status": "error",
-                "message": "Gemini API key is not configured."
-            }), 500
-
-        # -----------------------------------------
         # Connect to database
         # -----------------------------------------
 
@@ -604,7 +692,12 @@ def chat():
 
         company_context = ""
 
+        document_texts = []
+
         for document in documents:
+
+            if not document["file_type"]:
+                continue
 
             if document["file_type"].lower() != "pdf":
                 continue
@@ -621,8 +714,7 @@ def chat():
 
             text_clean = " ".join(text.split())
 
-            # Limit each document so the request
-            # does not become unnecessarily large
+            # Keep document text manageable
             text_clean = text_clean[:12000]
 
             company_context += (
@@ -633,6 +725,11 @@ def chat():
                 "CONTENT:\n"
                 + text_clean
             )
+
+            document_texts.append({
+                "title": document["title"],
+                "text": text_clean
+            })
 
         # -----------------------------------------
         # Create AI prompt
@@ -654,21 +751,15 @@ The Knowledge Hub contains the following company documents:
 Instructions:
 
 1. Understand the user's question before answering.
-2. If the question is related to the company documents,
-   use the relevant document information to answer it.
-3. Do not simply copy sentences from the documents.
-4. Give a clear, natural and easy-to-understand answer.
-5. If the question is a general question and the documents
-   do not contain useful information about it, answer it
-   using your general AI knowledge.
-6. Do not say that you cannot answer simply because the
-   information is not present in the documents.
-7. If you use information from a company document, mention
-   the relevant document name at the end.
-8. Never invent company policies or facts that are not
-   supported by the provided company documents.
-9. For general questions, answer normally without forcing
-   a company-document reference.
+2. If the question is related to company documents,
+   use the relevant document information.
+3. Give a clear, natural and easy-to-understand answer.
+4. Do not simply copy sentences from the documents.
+5. If the question is general and the documents do not
+   contain useful information, answer normally.
+6. If you use information from a company document,
+   mention the relevant document name at the end.
+7. Never invent company policies or facts.
 """
 
         else:
@@ -676,34 +767,201 @@ Instructions:
             prompt = f"""
 You are the AI assistant of an Enterprise AI Knowledge Hub.
 
-Answer the following user question clearly and naturally:
+Answer the following question clearly and naturally:
 
 {question}
 
 There are currently no company documents available.
-
-Therefore, answer using your general AI knowledge.
-Do not claim that the answer comes from a company document.
 """
 
         # -----------------------------------------
-        # Send request to Gemini
+        # Try Gemini AI
         # -----------------------------------------
 
-        response = gemini_client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=prompt
+        try:
+
+            print("Trying Gemini model...")
+
+            response = gemini_client.models.generate_content(
+                model="gemini-3.6-flash",
+                contents=prompt
+            )
+
+            answer = response.text
+
+            if answer and answer.strip():
+
+                return jsonify({
+                    "status": "success",
+                    "answer": answer,
+                    "source": "AI"
+                })
+
+        except Exception as ai_error:
+
+            print(
+                "Gemini unavailable. "
+                "Using local fallback."
+            )
+
+            print("Gemini error:", str(ai_error))
+
+        # =================================================
+        # LOCAL FALLBACK
+        # =================================================
+
+        print("Running local document-based chatbot fallback...")
+
+        # -----------------------------------------
+        # Prepare question keywords
+        # -----------------------------------------
+
+        stop_words = {
+            "what",
+            "what's",
+            "is",
+            "are",
+            "the",
+            "a",
+            "an",
+            "of",
+            "for",
+            "to",
+            "in",
+            "on",
+            "and",
+            "or",
+            "how",
+            "when",
+            "where",
+            "why",
+            "who",
+            "can",
+            "do",
+            "does",
+            "tell",
+            "me",
+            "about",
+            "please",
+            "company",
+            "document",
+            "policy"
+        }
+
+        question_words = [
+            word.lower().strip("?,.!:")
+            for word in question.split()
+            if word.lower().strip("?,.!:") not in stop_words
+        ]
+
+        # -----------------------------------------
+        # Find relevant sentences
+        # -----------------------------------------
+
+        matches = []
+
+        for document in document_texts:
+
+            sentences = document["text"].replace(
+                "\n",
+                " "
+            ).split(". ")
+
+            for sentence in sentences:
+
+                sentence = sentence.strip()
+
+                if not sentence:
+                    continue
+
+                sentence_lower = sentence.lower()
+
+                score = 0
+
+                for word in question_words:
+
+                    if word and word in sentence_lower:
+                        score += 1
+
+                if score > 0:
+
+                    matches.append({
+                        "score": score,
+                        "sentence": sentence,
+                        "document": document["title"]
+                    })
+
+        # -----------------------------------------
+        # Sort relevant sentences
+        # -----------------------------------------
+
+        matches.sort(
+            key=lambda item: item["score"],
+            reverse=True
         )
 
-        answer = response.text
+        # -----------------------------------------
+        # Create fallback answer
+        # -----------------------------------------
+
+        if matches:
+
+            selected_matches = []
+            used_sentences = set()
+
+            for match in matches:
+
+                sentence = match["sentence"]
+
+                if sentence in used_sentences:
+                    continue
+
+                used_sentences.add(sentence)
+
+                selected_matches.append(match)
+
+                if len(selected_matches) >= 5:
+                    break
+
+            answer_lines = []
+
+            for match in selected_matches:
+
+                answer_lines.append(
+                    "• " + match["sentence"]
+                )
+
+            source_documents = list(
+                dict.fromkeys(
+                    match["document"]
+                    for match in selected_matches
+                )
+            )
+
+            answer = (
+                "Based on the information available "
+                "in the Knowledge Hub:\n\n"
+                + "\n".join(answer_lines)
+                + "\n\nSource document: "
+                + ", ".join(source_documents)
+            )
+
+        else:
+
+            answer = (
+                "I could not find relevant information "
+                "about your question in the uploaded "
+                "company documents."
+            )
 
         # -----------------------------------------
-        # Return AI answer
+        # Return fallback answer
         # -----------------------------------------
 
         return jsonify({
             "status": "success",
-            "answer": answer
+            "answer": answer,
+            "source": "Local Fallback"
         })
 
     except Exception as e:
@@ -723,8 +981,6 @@ Do not claim that the answer comes from a company document.
 
         if connection:
             connection.close()
-
-
 
 # =================================================
 # AI DOCUMENT SUMMARY
@@ -774,7 +1030,7 @@ def document_summary(document_id):
             }), 404
 
         # -----------------------------------------
-        # Check file
+        # Check document file
         # -----------------------------------------
 
         file_path = document["file_path"]
@@ -798,7 +1054,6 @@ def document_summary(document_id):
             text = ""
 
         if not text or not text.strip():
-
             return jsonify({
                 "status": "error",
                 "message": "Could not extract text from this document."
@@ -814,7 +1069,7 @@ def document_summary(document_id):
         text = text[:30000]
 
         # -----------------------------------------
-        # Create AI summary prompt
+        # Create AI Summary Prompt
         # -----------------------------------------
 
         prompt = f"""
@@ -842,41 +1097,159 @@ Instructions:
 """
 
         # -----------------------------------------
-        # Generate AI summary using Gemini
+        # Try Gemini AI Summary
         # -----------------------------------------
 
-        response = gemini_client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=prompt
-        )
+        try:
 
-        summary = response.text
+            response = gemini_client.models.generate_content(
+                model="gemini-3.6-flash",
+                contents=prompt
+            )
 
-        if not summary:
-            return jsonify({
-                "status": "error",
-                "message": "Gemini did not return a summary."
-            }), 500
+            summary = response.text
+
+            if summary and summary.strip():
+
+                return jsonify({
+                    "status": "success",
+                    "document": document["title"],
+                    "summary": summary,
+                    "source": "AI"
+                })
+
+        except Exception as ai_error:
+
+            print(
+                "Gemini Summary unavailable:",
+                str(ai_error)
+            )
 
         # -----------------------------------------
-        # Return summary
+        # Local Fallback Summary
+        # -----------------------------------------
+
+        print("Using local fallback summary.")
+
+        # Split document into sentences
+        sentences = text.replace(
+            "\n",
+            " "
+        ).split(". ")
+
+        important_sentences = []
+
+        # Important keywords related to company documents
+        keywords = [
+            "policy",
+            "employee",
+            "rules",
+            "security",
+            "leave",
+            "attendance",
+            "work",
+            "responsibility",
+            "procedure",
+            "guideline",
+            "requirement",
+            "company",
+            "employee",
+            "management",
+            "data",
+            "access",
+            "office"
+        ]
+
+        # Find important sentences
+        for sentence in sentences:
+
+            sentence = sentence.strip()
+
+            if not sentence:
+                continue
+
+            sentence_lower = sentence.lower()
+
+            if any(
+                keyword in sentence_lower
+                for keyword in keywords
+            ):
+                important_sentences.append(
+                    sentence
+                )
+
+            if len(important_sentences) >= 8:
+                break
+
+        # -----------------------------------------
+        # If not enough important sentences found
+        # use first few sentences
+        # -----------------------------------------
+
+        if len(important_sentences) < 3:
+
+            important_sentences = [
+                sentence.strip()
+                for sentence in sentences[:8]
+                if sentence.strip()
+            ]
+
+        # -----------------------------------------
+        # Create fallback summary
+        # -----------------------------------------
+
+        if important_sentences:
+
+            fallback_summary = (
+                "Document Summary\n\n"
+                "Document: "
+                + document["title"]
+                + "\n\n"
+                + "\n".join(
+                    "• " + sentence
+                    for sentence in important_sentences
+                )
+            )
+
+        else:
+
+            fallback_summary = (
+                "A summary could not be generated "
+                "because the document did not contain "
+                "enough readable text."
+            )
+
+        # -----------------------------------------
+        # Return fallback summary
         # -----------------------------------------
 
         return jsonify({
             "status": "success",
             "document": document["title"],
-            "summary": summary
+            "summary": fallback_summary,
+            "source": "Local Fallback"
         })
+
+    # ---------------------------------------------
+    # General Error
+    # ---------------------------------------------
 
     except Exception as e:
 
-        print("Summary error:", str(e))
+        print(
+            "Summary error:",
+            str(e)
+        )
 
         return jsonify({
             "status": "error",
             "message": "Unable to generate document summary.",
             "details": str(e)
         }), 500
+
+    # ---------------------------------------------
+    # Close Database
+    # ---------------------------------------------
 
     finally:
 
@@ -911,6 +1284,10 @@ def search_documents():
             pymysql.cursors.DictCursor
         )
 
+        # -----------------------------------------
+        # Get documents from database
+        # -----------------------------------------
+
         cursor.execute(
             """
             SELECT
@@ -942,6 +1319,9 @@ def search_documents():
 
         for document in documents:
 
+            if not document["file_type"]:
+                continue
+
             if document["file_type"].lower() != "pdf":
                 continue
 
@@ -957,7 +1337,7 @@ def search_documents():
 
             text_clean = " ".join(text.split())
 
-            # Limit text sent to Gemini
+            # Limit document text
             text_clean = text_clean[:10000]
 
             document_context.append({
@@ -990,7 +1370,10 @@ Below are the uploaded company documents:
 
 """
 
-        for index, document in enumerate(document_context, start=1):
+        for index, document in enumerate(
+            document_context,
+            start=1
+        ):
 
             prompt += f"""
 
@@ -1014,13 +1397,15 @@ Find the documents that are relevant to the user's query.
 Semantic meaning is more important than exact keyword matching.
 
 For example, if the user searches:
+
 "employee leave rules"
 
 a document discussing:
+
 "annual leave, employee vacation policy and permitted holidays"
 
-should be considered relevant even if the exact phrase "employee leave rules"
-does not appear.
+should be considered relevant even if the exact phrase
+"employee leave rules" does not appear.
 
 Return ONLY a JSON array.
 
@@ -1050,43 +1435,153 @@ Do not include explanations or markdown.
 """
 
         # -----------------------------------------
-        # Ask Gemini
+        # Try Gemini Semantic Search
         # -----------------------------------------
 
-        response = gemini_client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=prompt
-        )
+        semantic_results = None
 
-        ai_result = response.text.strip()
+        try:
+
+            response = gemini_client.models.generate_content(
+                model="gemini-3.6-flash",
+                contents=prompt
+            )
+
+            ai_result = response.text.strip()
+
+            # -------------------------------------
+            # Clean Gemini markdown formatting
+            # -------------------------------------
+
+            if ai_result.startswith("```"):
+
+                ai_result = ai_result.replace(
+                    "```json",
+                    ""
+                )
+
+                ai_result = ai_result.replace(
+                    "```",
+                    ""
+                )
+
+                ai_result = ai_result.strip()
+
+            # -------------------------------------
+            # Convert JSON to Python
+            # -------------------------------------
+
+            import json
+
+            semantic_results = json.loads(
+                ai_result
+            )
+
+            print(
+                "Gemini semantic search successful."
+            )
+
+        except Exception as gemini_error:
+
+            print(
+                "Gemini semantic search unavailable:"
+            )
+
+            print(
+                str(gemini_error)
+            )
+
+            print(
+                "Using local keyword search fallback..."
+            )
+
+            # -------------------------------------
+            # LOCAL KEYWORD SEARCH FALLBACK
+            # -------------------------------------
+
+            query_words = [
+                word.lower()
+                for word in query.split()
+                if len(word) > 2
+            ]
+
+            semantic_results = []
+
+            for document in document_context:
+
+                title = document[
+                    "title"
+                ].lower()
+
+                file_name = document[
+                    "file_name"
+                ].lower()
+
+                content = document[
+                    "content"
+                ].lower()
+
+                score = 0
+
+                # ---------------------------------
+                # Check each query word
+                # ---------------------------------
+
+                for word in query_words:
+
+                    # Word found in title
+                    if word in title:
+                        score += 30
+
+                    # Word found in file name
+                    if word in file_name:
+                        score += 20
+
+                    # Word found in document content
+                    if word in content:
+                        score += 10
+
+                # ---------------------------------
+                # Maximum score = 100
+                # ---------------------------------
+
+                score = min(
+                    score,
+                    100
+                )
+
+                # ---------------------------------
+                # Only relevant documents
+                # ---------------------------------
+
+                if score >= 30:
+
+                    semantic_results.append({
+                        "id": document["id"],
+                        "score": score
+                    })
+
+            print(
+                "Local search results:",
+                semantic_results
+            )
 
         # -----------------------------------------
-        # Clean possible markdown formatting
-        # -----------------------------------------
-
-        if ai_result.startswith("```"):
-            ai_result = ai_result.replace("```json", "")
-            ai_result = ai_result.replace("```", "")
-            ai_result = ai_result.strip()
-
-        # -----------------------------------------
-        # Convert AI result to Python
-        # -----------------------------------------
-
-        import json
-
-        semantic_results = json.loads(ai_result)
-
-        # -----------------------------------------
-        # Match AI results with database documents
+        # Match results with database documents
         # -----------------------------------------
 
         results = []
 
         for match in semantic_results:
 
-            document_id = match.get("id")
-            score = match.get("score", 0)
+            document_id = match.get(
+                "id"
+            )
+
+            score = match.get(
+                "score",
+                0
+            )
 
             for document in document_context:
 
@@ -1103,11 +1598,18 @@ Do not include explanations or markdown.
 
                     break
 
+        # -----------------------------------------
         # Highest relevance first
+        # -----------------------------------------
+
         results.sort(
             key=lambda item: item["score"],
             reverse=True
         )
+
+        # -----------------------------------------
+        # Return results
+        # -----------------------------------------
 
         return jsonify({
             "status": "success",
@@ -1117,7 +1619,10 @@ Do not include explanations or markdown.
 
     except Exception as e:
 
-        print("Semantic search error:", str(e))
+        print(
+            "Semantic search error:",
+            str(e)
+        )
 
         return jsonify({
             "status": "error",
@@ -1240,9 +1745,6 @@ def analytics():
 
         if connection:
             connection.close()
-
-
-
 @app.route("/login", methods=["POST"])
 def login():
 
@@ -1273,35 +1775,66 @@ def login():
             pymysql.cursors.DictCursor
         )
 
+        # Find user by email
         cursor.execute(
             """
-            SELECT id, name, email, role
+            SELECT id, name, email, password, role
             FROM users
-            WHERE email = %s AND password = %s
+            WHERE email = %s
             """,
-            (email, password)
+            (email,)
         )
 
         user = cursor.fetchone()
 
-        if user:
-
+        if not user:
             return jsonify({
-                "status": "success",
-                "message": "Login successful.",
-                "user": user
-            })
+                "status": "error",
+                "message": "Invalid email or password."
+            }), 401
+
+        stored_password = user["password"]
+
+        password_valid = False
+
+        # Check hashed password
+        if stored_password.startswith(
+            ("scrypt:", "pbkdf2:", "argon2:")
+        ):
+            password_valid = check_password_hash(
+                stored_password,
+                password
+            )
+
+        # Check old plain-text password
+        else:
+            password_valid = (
+                stored_password == password
+            )
+
+        if not password_valid:
+            return jsonify({
+                "status": "error",
+                "message": "Invalid email or password."
+            }), 401
+
+        # Do not send password to frontend
+        user.pop("password", None)
 
         return jsonify({
-            "status": "error",
-            "message": "Invalid email or password."
-        }), 401
+            "status": "success",
+            "message": "Login successful.",
+            "user": user
+        }), 200
 
     except Exception as e:
 
+        print("Login error:", str(e))
+
         return jsonify({
             "status": "error",
-            "message": str(e)
+            "message": "Unable to process login.",
+            "details": str(e)
         }), 500
 
     finally:
@@ -1313,8 +1846,7 @@ def login():
             connection.close()
 
 
-
-
+#//////////////add_employee
 
 @app.route("/add-employee", methods=["POST"])
 def add_employee():
@@ -1325,11 +1857,20 @@ def add_employee():
     try:
         data = request.get_json()
 
+        if not data:
+            return jsonify({
+                "status": "error",
+                "message": "No data received."
+            }), 400
+
         name = data.get("name", "").strip()
         email = data.get("email", "").strip()
         password = data.get("password", "").strip()
 
+        # -----------------------------------------
         # Check required fields
+        # -----------------------------------------
+
         if not name or not email or not password:
             return jsonify({
                 "status": "error",
@@ -1340,9 +1881,16 @@ def add_employee():
 
         cursor = connection.cursor()
 
+        # -----------------------------------------
         # Check whether email already exists
+        # -----------------------------------------
+
         cursor.execute(
-            "SELECT id FROM users WHERE email = %s",
+            """
+            SELECT id
+            FROM users
+            WHERE email = %s
+            """,
             (email,)
         )
 
@@ -1354,8 +1902,15 @@ def add_employee():
                 "message": "An employee with this email already exists."
             }), 409
 
-        # Add employee
+        # -----------------------------------------
+        # Hash the new employee password
+        # -----------------------------------------
+
         hashed_password = generate_password_hash(password)
+
+        # -----------------------------------------
+        # Insert employee
+        # -----------------------------------------
 
         cursor.execute(
             """
@@ -1363,21 +1918,28 @@ def add_employee():
             (name, email, password, role)
             VALUES (%s, %s, %s, %s)
             """,
-            (name, email, hashed_password, "employee")
+            (
+                name,
+                email,
+                hashed_password,
+                "employee"
             )
-        
+        )
+
         connection.commit()
-        user = cursor.fetchone()
-        if user:
-            return jsonify({
-                "status": "success",
-                 "message": "Login successful.",
-                    "user": user
-                    })
+
+        # -----------------------------------------
+        # Success response
+        # -----------------------------------------
 
         return jsonify({
             "status": "success",
-            "message": "Employee added successfully."
+            "message": "Employee added successfully.",
+            "employee": {
+                "name": name,
+                "email": email,
+                "role": "employee"
+            }
         }), 201
 
     except Exception as e:
@@ -1385,9 +1947,12 @@ def add_employee():
         if connection:
             connection.rollback()
 
+        print("Add employee error:", str(e))
+
         return jsonify({
             "status": "error",
-            "message": str(e)
+            "message": "Unable to add employee.",
+            "details": str(e)
         }), 500
 
     finally:
@@ -1397,6 +1962,8 @@ def add_employee():
 
         if connection:
             connection.close()
+
+
 
 
 # =================================================
@@ -1489,6 +2056,7 @@ def get_employees():
             FROM users
             WHERE role = %s
             ORDER BY id ASC
+            
             """,
             ("employee",)
         )

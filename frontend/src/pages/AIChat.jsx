@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./AIChat.css";
 
 function AIChat() {
   const [question, setQuestion] = useState("");
@@ -42,66 +43,86 @@ function AIChat() {
   };
 
   return (
-    <div style={{ padding: "30px", maxWidth: "800px" }}>
-      <h1>AI Chatbot</h1>
+    <div className="ai-chat-page">
 
-      <p>
-        Ask questions about the company's knowledge and documents.
-      </p>
-
-      <textarea
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-        placeholder="Ask a question about company policies..."
-        rows="5"
-        style={{
-          width: "100%",
-          padding: "12px",
-          boxSizing: "border-box",
-          resize: "vertical"
-        }}
-      />
-
-      <div style={{ marginTop: "12px" }}>
-        <button
-          onClick={askQuestion}
-          disabled={loading}
-          style={{ padding: "10px 20px", marginRight: "10px" }}
-        >
-          {loading ? "AI is thinking..." : "Ask AI"}
-        </button>
-
-        <button
-          onClick={clearChat}
-          disabled={loading}
-          style={{ padding: "10px 20px" }}
-        >
-          Clear Chat
-        </button>
-      </div>
-
-      {loading && (
-        <p style={{ marginTop: "20px" }}>
-          AI is processing your question...
-        </p>
-      )}
-
-      {answer && !loading && (
-        <div
-          style={{
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-            padding: "20px",
-            marginTop: "25px",
-            background: "#f8f8f8"
-          }}
-        >
-          <h3>AI Answer</h3>
-          <p style={{ whiteSpace: "pre-wrap", lineHeight: "1.6" }}>
-            {answer}
+      <div className="ai-chat-header">
+        <div>
+          <h1>AI Chatbot</h1>
+          <p>
+            Ask questions about the company's knowledge and documents.
           </p>
         </div>
-      )}
+
+        <div className="ai-status">
+          <span className="status-dot"></span>
+          AI Assistant
+        </div>
+      </div>
+
+      <div className="chat-container">
+
+        <div className="question-section">
+          <label>Ask your question</label>
+
+          <textarea
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask a question about company policies..."
+            rows="6"
+          />
+
+          <div className="chat-buttons">
+
+            <button
+              className="ask-button"
+              onClick={askQuestion}
+              disabled={loading}
+            >
+              {loading ? "AI is thinking..." : "Ask AI"}
+            </button>
+
+            <button
+              className="clear-button"
+              onClick={clearChat}
+              disabled={loading}
+            >
+              Clear Chat
+            </button>
+
+          </div>
+        </div>
+
+        {loading && (
+          <div className="loading-box">
+            <div className="loading-icon">⏳</div>
+            <div>
+              <strong>AI is processing your question...</strong>
+              <p>Please wait for the response.</p>
+            </div>
+          </div>
+        )}
+
+        {answer && !loading && (
+          <div className="answer-box">
+
+            <div className="answer-header">
+              <div className="answer-icon">🤖</div>
+
+              <div>
+                <h3>AI Answer</h3>
+                <span>Knowledge Hub Assistant</span>
+              </div>
+            </div>
+
+            <p className="answer-text">
+              {answer}
+            </p>
+
+          </div>
+        )}
+
+      </div>
+
     </div>
   );
 }

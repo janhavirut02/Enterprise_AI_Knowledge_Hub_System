@@ -2,7 +2,6 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate,
   useLocation
 } from "react-router-dom";
 
@@ -23,7 +22,6 @@ import ManageEmployees from "./pages/ManageEmployees";
 
 
 function AppContent() {
-
   const location = useLocation();
 
   // Hide Navbar on Login page
@@ -35,10 +33,10 @@ function AppContent() {
 
       <Routes>
 
-        {/* Open website → Login page */}
+        {/* Home / Landing Page */}
         <Route
           path="/"
-          element={<Navigate to="/login" replace />}
+          element={<Home />}
         />
 
         {/* Login Page */}
@@ -57,8 +55,8 @@ function AppContent() {
           }
         />
 
-        {/* Upload Document */}
-       <Route
+        {/* Upload Document - Admin Only */}
+        <Route
           path="/upload"
           element={
             <ProtectedRoute allowedRoles={["Admin"]}>
@@ -127,7 +125,7 @@ function AppContent() {
           }
         />
 
-        {/* Manage Employees */}
+        {/* Manage Employees - Admin Only */}
         <Route
           path="/manage-employees"
           element={
@@ -144,7 +142,6 @@ function AppContent() {
 
 
 function App() {
-
   return (
     <BrowserRouter>
       <AppContent />

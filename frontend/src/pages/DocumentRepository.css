@@ -1,0 +1,217 @@
+.repository-page {
+  min-height: calc(100vh - 65px);
+  padding: 40px;
+  background: #f5f7fa;
+}
+
+
+/* Header */
+
+.repository-header {
+  max-width: 1200px;
+  margin: 0 auto 25px;
+  padding: 28px;
+  background: linear-gradient(135deg, #eef4ff, #ffffff);
+  border: 1px solid #dfe7f3;
+  border-radius: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.repository-header h1 {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 32px;
+}
+
+.repository-header p {
+  margin: 0;
+  color: #667085;
+  line-height: 1.6;
+}
+
+.document-count {
+  padding: 12px 18px;
+  background: #eef4ff;
+  color: #3157a6;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+/* Search */
+
+.repository-search {
+  max-width: 1200px;
+  margin: 0 auto 30px;
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 12px;
+  padding: 5px 15px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.repository-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  padding: 13px 5px;
+  font-size: 15px;
+  background: transparent;
+}
+
+
+/* Document Grid */
+
+.document-grid {
+  max-width: 1200px;
+  margin: auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+
+/* Document Card */
+
+.document-card {
+  background: #ffffff;
+  border: 1px solid #e1e5ea;
+  border-radius: 14px;
+  padding: 24px;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.document-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.10);
+}
+
+
+/* Document Icon */
+
+.document-icon {
+  width: 50px;
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eef4ff;
+  border-radius: 12px;
+
+  font-size: 25px;
+
+  margin-bottom: 15px;
+}
+
+
+/* Document Information */
+
+.document-info h2 {
+  margin: 0 0 15px;
+  font-size: 19px;
+  color: #1f2937;
+}
+
+.document-info p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #667085;
+  line-height: 1.5;
+}
+
+.document-info strong {
+  color: #374151;
+}
+
+
+/* Download Button */
+
+.download-button {
+  width: 100%;
+  margin-top: 15px;
+
+  padding: 11px 16px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #3157a6;
+  color: white;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.download-button:hover {
+  background: #26498d;
+}
+
+
+/* Empty State */
+
+.empty-message {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #e1e5ea;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.empty-message h3 {
+  margin-bottom: 8px;
+  color: #1f2937;
+}
+
+.empty-message p {
+  color: #667085;
+}
+
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .document-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .repository-page {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .document-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .repository-page {
+    padding: 20px;
+  }
+
+  .repository-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

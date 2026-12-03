@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./DocumentSummary.css";
 
 function DocumentSummary() {
   const [documents, setDocuments] = useState([]);
@@ -60,79 +61,100 @@ function DocumentSummary() {
   };
 
   return (
-    <div style={{ padding: "30px", maxWidth: "850px" }}>
-      <h1>AI Document Summary</h1>
+    <div className="summary-page">
 
-      <p>
-        Select a company document to generate an AI-powered summary.
-      </p>
-
-      <select
-        value={selectedDocument}
-        onChange={(e) => setSelectedDocument(e.target.value)}
-        style={{
-          padding: "10px",
-          width: "400px",
-          maxWidth: "100%",
-          marginBottom: "15px"
-        }}
-      >
-        <option value="">Select a document</option>
-
-        {documents.map((document) => (
-          <option key={document.id} value={document.id}>
-            {document.title}
-          </option>
-        ))}
-      </select>
-
-      <div>
-        <button
-          onClick={generateSummary}
-          disabled={loading}
-          style={{ padding: "10px 20px", marginRight: "10px" }}
-        >
-          {loading ? "Generating..." : "Generate Summary"}
-        </button>
-
-        <button
-          onClick={clearSummary}
-          disabled={loading}
-          style={{ padding: "10px 20px" }}
-        >
-          Clear
-        </button>
-      </div>
-
-      {loading && (
-        <p style={{ marginTop: "20px" }}>
-          AI is analyzing the selected document...
-        </p>
-      )}
-
-      {error && (
-        <p style={{ marginTop: "20px" }}>
-          <strong>{error}</strong>
-        </p>
-      )}
-
-      {summary && !loading && (
-        <div
-          style={{
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-            padding: "20px",
-            marginTop: "25px",
-            background: "#f8f8f8"
-          }}
-        >
-          <h2>AI Generated Summary</h2>
-
-          <p style={{ whiteSpace: "pre-wrap", lineHeight: "1.6" }}>
-            {summary}
+      <div className="summary-header">
+        <div>
+          <h1>AI Document Summary</h1>
+          <p>
+            Select a company document to generate an AI-powered summary.
           </p>
         </div>
-      )}
+
+        <div className="summary-badge">
+          ✨ AI Powered
+        </div>
+      </div>
+
+      <div className="summary-container">
+
+        <div className="summary-selection">
+
+          <label>Select Document</label>
+
+          <select
+            value={selectedDocument}
+            onChange={(e) => setSelectedDocument(e.target.value)}
+          >
+            <option value="">Select a document</option>
+
+            {documents.map((document) => (
+              <option key={document.id} value={document.id}>
+                {document.title}
+              </option>
+            ))}
+          </select>
+
+          <div className="summary-buttons">
+
+            <button
+              className="generate-button"
+              onClick={generateSummary}
+              disabled={loading}
+            >
+              {loading ? "Generating..." : "Generate Summary"}
+            </button>
+
+            <button
+              className="clear-summary-button"
+              onClick={clearSummary}
+              disabled={loading}
+            >
+              Clear
+            </button>
+
+          </div>
+
+        </div>
+
+        {loading && (
+          <div className="summary-loading">
+            <div className="loading-symbol">⏳</div>
+
+            <div>
+              <strong>AI is analyzing the selected document...</strong>
+              <p>Please wait while the summary is generated.</p>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="summary-error">
+            <strong>⚠ {error}</strong>
+          </div>
+        )}
+
+        {summary && !loading && (
+          <div className="summary-result">
+
+            <div className="summary-result-header">
+              <div className="summary-icon">📄</div>
+
+              <div>
+                <h2>AI Generated Summary</h2>
+                <span>Document analysis result</span>
+              </div>
+            </div>
+
+            <p className="summary-text">
+              {summary}
+            </p>
+
+          </div>
+        )}
+
+      </div>
+
     </div>
   );
 }

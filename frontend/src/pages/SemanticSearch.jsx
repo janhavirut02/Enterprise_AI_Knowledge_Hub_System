@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./SemanticSearch.css";
 
 function SemanticSearch() {
   const [query, setQuery] = useState("");
@@ -48,105 +49,157 @@ function SemanticSearch() {
   };
 
   return (
-    <div style={{ padding: "30px", maxWidth: "850px" }}>
-      <h1>Semantic Search</h1>
+    <div className="semantic-page">
 
-      <p>
-        Search the company knowledge repository using keywords or
-        natural language.
-      </p>
+      <div className="semantic-header">
+        <div>
+          <h1>Semantic Search</h1>
+          <p>
+            Search the company knowledge repository using keywords or
+            natural language.
+          </p>
+        </div>
 
-      <div style={{ marginBottom: "20px" }}>
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Example: employee leave policy"
-          style={{
-            padding: "10px",
-            width: "400px",
-            maxWidth: "70%",
-            marginRight: "10px"
-          }}
-        />
-
-        <button
-          onClick={searchDocuments}
-          disabled={loading}
-          style={{ padding: "10px 18px", marginRight: "8px" }}
-        >
-          {loading ? "Searching..." : "Search"}
-        </button>
-
-        <button
-          onClick={clearSearch}
-          disabled={loading}
-          style={{ padding: "10px 18px" }}
-        >
-          Clear
-        </button>
+        <div className="semantic-badge">
+          🔎 Intelligent Search
+        </div>
       </div>
 
-      {loading && <p>Searching the knowledge repository...</p>}
+      <div className="semantic-container">
 
-      {error && (
-        <p>
-          <strong>{error}</strong>
-        </p>
-      )}
+        <div className="search-panel">
 
-      {!loading && query.trim() && !error && results.length === 0 && (
-        <p>No relevant documents found.</p>
-      )}
+          <label>Search Knowledge Repository</label>
 
-      {results.length > 0 && (
-        <div>
-          <h2>Relevant Documents</h2>
+          <div className="search-row">
 
-          {results.map((document) => (
-            <div
-              key={document.id}
-              style={{
-                border: "1px solid #ccc",
-                borderRadius: "8px",
-                padding: "18px",
-                marginBottom: "15px",
-                maxWidth: "700px"
-              }}
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Example: employee leave policy"
+            />
+
+            <button
+              className="semantic-search-button"
+              onClick={searchDocuments}
+              disabled={loading}
             >
-              <h3>{document.title}</h3>
+              {loading ? "Searching..." : "Search"}
+            </button>
 
-              <p>
-                <strong>File:</strong> {document.file_name}
-              </p>
+            <button
+              className="semantic-clear-button"
+              onClick={clearSearch}
+              disabled={loading}
+            >
+              Clear
+            </button>
 
-              <p>
-                <strong>Type:</strong> {document.file_type}
-              </p>
+          </div>
 
-              <p>
-                <strong>Relevance Score:</strong> {document.score}%
-              </p>
+          <p className="search-hint">
+            Press Enter to search
+          </p>
 
-              <p>
-                <strong>Uploaded:</strong> {document.upload_date}
-              </p>
-
-              <a
-                href={`http://127.0.0.1:5000/download/${encodeURIComponent(
-                  document.file_name
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <button style={{ padding: "8px 15px" }}>
-                  Download
-                </button>
-              </a>
-            </div>
-          ))}
         </div>
-      )}
+
+        {loading && (
+          <div className="semantic-loading">
+            <span>🔎</span>
+            <div>
+              <strong>Searching the knowledge repository...</strong>
+              <p>Finding relevant documents for your query.</p>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="semantic-error">
+            <strong>⚠ {error}</strong>
+          </div>
+        )}
+
+        {!loading && query.trim() && !error && results.length === 0 && (
+          <div className="no-results">
+            <div>🔍</div>
+            <h3>No relevant documents found</h3>
+            <p>Try using different keywords or a broader question.</p>
+          </div>
+        )}
+
+        {results.length > 0 && (
+          <div className="results-section">
+
+            <div className="results-heading">
+              <div>
+                <h2>Relevant Documents</h2>
+                <p>
+                  {results.length} document
+                  {results.length !== 1 ? "s" : ""} found
+                </p>
+              </div>
+            </div>
+
+            <div className="results-grid">
+
+              {results.map((document) => (
+                <div
+                  className="semantic-document-card"
+                  key={document.id}
+                >
+
+                  <div className="document-top">
+
+                    <div className="semantic-document-icon">
+                      📄
+                    </div>
+
+                    <div className="relevance-score">
+                      {document.score}%
+                      <span>Relevant</span>
+                    </div>
+
+                  </div>
+
+                  <h3>{document.title}</h3>
+
+                  <p>
+                    <strong>File:</strong>{" "}
+                    {document.file_name}
+                  </p>
+
+                  <p>
+                    <strong>Type:</strong>{" "}
+                    {document.file_type}
+                  </p>
+
+                  <p>
+                    <strong>Uploaded:</strong>{" "}
+                    {document.upload_date}
+                  </p>
+
+                  <a
+                    href={`http://127.0.0.1:5000/download/${encodeURIComponent(
+                      document.file_name
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <button className="semantic-download-button">
+                      Download
+                    </button>
+                  </a>
+
+                </div>
+              ))}
+
+            </div>
+
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
